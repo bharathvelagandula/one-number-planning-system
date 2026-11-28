@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One demand plan | Bharath Velagandula</title>
+<style>
+/* VOICE: a planner's datasheet, calm and exact; the numbers do the talking.
+   IDEA: an engineering spec sheet for a weekly planning process, one panel per stage.
+   PICTURE: the week's frozen forecast vs final plan vs actual, then the loop that produced it.
+   COLOUR and TYPE: cobalt title strip, white and pale-blue zones, one orange for actuals; Space Grotesk + Inter.
+   LAYOUT: eight snap panels moved sideways like a deck, with a 60-second autoplay tour. */
+:root{color-scheme:light;--bg:#fff;--zone:#eef2ff;--ink:#0b1020;--soft:#4a5368;--line:#d6ddf0;--co:#1240e0;--strip:#1240e0;--ets:#9aa3b5;--act:#d4621c;--good:#0f7a4f}
+@supports (color:light-dark(#000,#fff)){:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0a0d18);--zone:light-dark(#eef2ff,#141a2e);--ink:light-dark(#0b1020,#e8ecf8);
+--soft:light-dark(#4a5368,#a9b2c8);--line:light-dark(#d6ddf0,#26304a);--co:light-dark(#1240e0,#6f8cff);
+--strip:#1240e0;--ets:light-dark(#9aa3b5,#6b7489);--act:light-dark(#d4621c,#f08a45);--good:light-dark(#0f7a4f,#4cc58f)}}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif;overflow:hidden;display:flex;flex-direction:column}
+h1,h2,h3{font-family:'Space Grotesk',Inter,Arial,sans-serif;margin:0;text-wrap:balance;line-height:1.08}
+h1{font-size:clamp(30px,4.2vw,52px)}h2{font-size:clamp(26px,3.2vw,40px)}h3{font-size:19px;line-height:1.25}
+p{margin:0}a{color:var(--co)}
+.top{background:var(--strip);color:#fff;display:flex;align-items:center;gap:16px;padding:10px max(3vw,16px);flex-wrap:wrap}
+.top b{font-family:'Space Grotesk',Arial,sans-serif;font-size:17px}.top span{opacity:.85;font-size:14px}
+.top .grow{flex:1}
+button{font:600 15px/1 Inter,Arial,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #ffb547;outline-offset:2px}
+.top button{background:#fff;color:#1240e0;border:0}
+.deck{flex:1;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none}
+.deck::-webkit-scrollbar{display:none}
+.panel{flex:0 0 100%;scroll-snap-align:start;overflow-y:auto;padding:clamp(22px,3.4vw,52px) max(5vw,16px) 28px}
+.wrap{max-width:1240px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
+.kick{color:var(--co);font-weight:600;font-size:15px}
+.lede{color:var(--soft);font-size:17px;max-width:70ch}
+.grid{display:grid;gap:18px}.g2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.hero{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:stretch}
+.zone{background:var(--zone);border-radius:12px;padding:18px 20px}
+.fig{position:relative;min-height:340px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.big{font-family:'Space Grotesk',Arial,sans-serif;font-size:clamp(30px,3.6vw,44px);font-weight:700;line-height:1;white-space:nowrap}
+.lab{font-weight:600}.sm{font-size:14px;color:var(--soft)}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;color:var(--soft)}.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.tabs{display:flex;flex-direction:column;gap:8px}
+.tabs button{text-align:left;padding:12px 16px;height:auto}.tabs button[aria-selected=true],.days button[aria-selected=true],.chips button[aria-selected=true]{background:var(--co);color:#fff;border-color:var(--co)}
+.days,.chips{display:flex;gap:8px;flex-wrap:wrap}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}th{font-size:13px;color:var(--soft);font-weight:600}td.n,th.n{text-align:right;white-space:nowrap}
+.row{display:flex;align-items:center;gap:12px;font-size:15px}.row .c{width:170px}.row .t{flex:1;height:14px;background:var(--zone);border-radius:7px;overflow:hidden}.row .t i{display:block;height:100%;background:var(--co);border-radius:7px;transition:width .4s}.row .v{width:120px;text-align:right;white-space:nowrap}
+.abc{display:grid;grid-template-columns:44px repeat(3,minmax(0,1fr));gap:8px}
+.abc .h{font-size:13px;color:var(--soft);font-weight:600;align-self:end}.abc .r{font-family:'Space Grotesk',Arial,sans-serif;font-weight:700;font-size:22px;align-self:center}
+.abc button{height:76px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;font-size:13px;font-weight:500}.abc button b{font:700 26px/1 'Space Grotesk',Arial,sans-serif}
+.abc button.ax{border:2px solid var(--good)}.abc button.cz{border:2px solid var(--act)}
+.shot{background:var(--zone);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px}.shot img{width:100%;height:auto;border-radius:6px;background:#fff}
+input[type=range]{width:100%;height:44px;accent-color:var(--co)}
+.daychips{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.daychips div{background:var(--zone);border-radius:8px;padding:8px 6px;text-align:center;font-size:13px}.daychips b{display:block;font-size:16px}
+.foot{display:flex;align-items:center;gap:10px;padding:10px max(3vw,16px);border-top:1px solid var(--line)}
+.dots{display:flex;gap:6px;flex:1;justify-content:center;flex-wrap:wrap}.dots button{min-height:44px;min-width:44px;padding:0;border:0;background:none;display:grid;place-items:center}.dots button i{width:10px;height:10px;border-radius:5px;background:var(--line)}.dots button[aria-current=true] i{background:var(--co);width:26px}
+.bar{height:3px;background:var(--zone)}.bar i{display:block;height:100%;width:0;background:#ffb547}
+.quote{border-left:4px solid var(--co);padding:6px 0 6px 18px;font-size:19px;font-family:'Space Grotesk',Arial,sans-serif}
+ol.steps{margin:0;padding-left:22px;display:grid;gap:6px}
+@media(max-width:860px){.g2,.hero,.g3{grid-template-columns:minmax(0,1fr)}.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.row .c{width:120px}.top span{display:none}}
+#mcount{display:none}
+@media(max-width:600px){.dots{display:none}#mcount{display:block;flex:1;text-align:center}.top{flex-wrap:nowrap;padding:8px 14px}.top b{font-size:15px}#count{display:none}.top button{padding:0 12px;font-size:14px}table{font-size:13px}.daychips{grid-template-columns:repeat(4,minmax(0,1fr))}.fig{min-height:280px}}
+@media(prefers-reduced-motion:reduce){.deck{scroll-behavior:auto}.row .t i{transition:none}}
+
+:root{color-scheme:light;--bg:#f7f8fa;--zone:#fff;--ink:#152b30;--soft:#53666b;--line:#dbe3e3;--co:#007c76;--strip:#102e35;--ets:#a7b4b6;--act:#c46b36;--good:#08794d}body{font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}h1,h2,h3,.big,.top b{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;letter-spacing:-.035em}h1{font-size:clamp(40px,5.5vw,78px);line-height:1.02;letter-spacing:-.065em}h1 em{font-style:normal;color:var(--co)}h2{font-size:clamp(30px,4.5vw,56px);line-height:1.06;max-width:1050px}h3{font-size:18px;letter-spacing:-.02em}.top{padding:13px max(4vw,18px);gap:12px}.top button{color:#102e35}.top b{font-size:18px}.panel{padding:clamp(24px,4vw,64px) max(5vw,18px) 32px}.wrap{max-width:1160px;gap:20px}.kick{font-size:12px;letter-spacing:.13em;text-transform:uppercase;font-weight:750}.lede{font-size:clamp(16px,1.6vw,19px);line-height:1.6}.zone{border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 2px 10px #152b3005}.zone h3{margin-bottom:8px}.hero{grid-template-columns:1.15fr .85fr;gap:32px;align-items:center;min-height:55vh}.intro{display:flex;flex-direction:column;gap:22px}.feature{background:#102e35;color:#fff;padding:28px;display:flex;flex-direction:column;gap:15px;border:0}.feature .kick,.feature .sm{color:#c4d6d7}.feature .hero-num{color:#a5e4ce;font-size:clamp(60px,8vw,100px);letter-spacing:-.07em}.hero-num span{font-size:.5em}.feature .big:not(.hero-num){font-size:34px}.feature .grid{border-top:1px solid #39535a;padding-top:16px}.compare{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:#d7e4e5}.compare b{display:block;font-size:18px;color:#fff}.meter{height:7px;border-radius:10px;background:#355057;overflow:hidden}.meter i{display:block;background:#a7b4b6;height:100%}.meter.final i{background:#a5e4ce}.hero-actions,.cta{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.primary{background:var(--co);color:#fff;border-color:var(--co);padding:13px 20px;border-radius:8px;font-weight:650;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;min-height:44px}.bottomline{border-top:1px solid var(--line);display:flex;gap:18px;flex-wrap:wrap;justify-content:space-between;padding:17px 0;color:var(--soft);font-size:11px;font-weight:700;letter-spacing:.1em}.timeline{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.timeline>div{background:#e8f1ef;border-top:4px solid var(--co);padding:16px;border-radius:0 0 12px 12px;display:flex;flex-direction:column;gap:7px}.timeline small{font-size:11px;letter-spacing:.1em;font-weight:700;color:var(--co)}.timeline strong{font-size:18px}.timeline span{font-size:14px;color:var(--soft)}.tabs{margin:10px 0}.tabs button{min-height:38px}.fig{min-height:250px}.chartzone .fig{min-height:230px}.g4 .zone .big{font-size:clamp(26px,3vw,38px)}.row .t{background:#e7eeed}.daychips div{border:1px solid var(--line)}.daychips b{font-size:20px}.scope{background:#e8f1ef;box-shadow:none}.cta{justify-content:space-between;padding:10px 0 20px}.foot{background:#fff}.bar{background:#e7eeed}.bar i{background:#8ad2b8}.abc button{min-height:68px}.zone ul{margin:8px 0 0;padding-left:20px}.zone li{margin:5px 0}.row .v{font-variant-numeric:tabular-nums}.row .c{width:180px}button:hover,.primary:hover{filter:brightness(.95)}@media(max-width:860px){.hero{grid-template-columns:1fr;min-height:0;gap:20px}.timeline{grid-template-columns:repeat(2,minmax(0,1fr))}.wrap{gap:17px}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g3 .zone{padding:12px}.g3 .zone .big{font-size:clamp(22px,4.5vw,34px)}}@media(max-width:600px){.g3{grid-template-columns:1fr}.g3 .zone{padding:16px}.timeline>div{padding:12px}.timeline strong{font-size:16px}.timeline span{font-size:13px}.feature{padding:20px}.feature .grid.g2{grid-template-columns:1fr 1fr}.hero-actions button{width:100%}.row{gap:7px;font-size:12px}.row .c{width:104px}.row .v{width:86px}.bottomline{justify-content:flex-start}.panel{padding-bottom:26px}.top b{font-size:14px}.top button{font-size:12px}.g4 .zone{padding:12px}.abc button{padding:8px}.foot button{font-size:13px}.fig{min-height:220px}.cta .primary{width:100%}}
+
+</style>
+</head>
+<body>
+<header class="top">
+<b>Bharath Velagandula</b><span>Demand &amp; inventory planning · MBA 2026</span>
+<div class="grow"></div>
+<span id="count">1 / 6</span>
+<button id="play" type="button">Play 60-second tour</button>
+</header>
+<div class="bar"><i id="prog"></i></div>
+<main class="deck" id="deck" tabindex="0" aria-label="Project walkthrough">
+<section class="panel" id="s1" aria-label="Overview"><div class="wrap"><div class="grid hero"><div class="intro"><p class="kick">FIELD STUDY / QUICK-SERVICE RESTAURANT</p><h1>One demand plan.<br><em>Multiple decisions.</em></h1><p class="lede">I designed a weekly demand management process for a small restaurant that had no formal planning system. One approved volume plan informs staffing, menu-item demand and purchasing decisions.</p><div class="hero-actions"><button class="primary" type="button" data-jump="2">Try the planning engine →</button><button type="button" data-jump="3">See the evidence</button></div><p class="sm">Independent applied project · MBA 2026 · Excel-based</p></div><div class="zone feature"><p class="kick">01 / BUSINESS OUTCOME</p><div class="big hero-num">93.5<span>%</span></div><p class="lab">Final unit forecast accuracy</p><div class="compare"><span>Statistical baseline <b>85.1%</b></span><span>Adjusted plan <b>93.5%</b></span></div><div class="meter"><i style="width:85.14%"></i></div><div class="meter final"><i style="width:93.46%"></i></div><div class="grid g2"><div><div class="big">+8.3</div><p class="sm">percentage points FVA</p></div><div><div class="big">106</div><p class="sm">menu items planned</p></div></div><p class="sm">First logged cycle, Oct 7–13, 2026. Accuracy = 1 − WAPE. No cost-saving claim.</p></div></div><div class="bottomline"><span>BUSINESS FIRST</span><span>PROCESS BEFORE TOOLS</span><span>MINIMUM NECESSARY COMPLEXITY</span></div></div></section>
+<section class="panel" id="s3" aria-label="Weekly process"><div class="wrap"><p class="kick">02 / PROCESS DESIGN</p><h2>Start with the business clock.</h2><p class="lede">The supplier's delivery schedule determines the planning horizon — not an arbitrary calendar week.</p><div class="timeline"><div><small>SUNDAY</small><strong>Plan & order</strong><span>Freeze forecast, review assumptions, plan labor and purchasing.</span></div><div><small>MON–TUE</small><strong>Lead time</strong><span>Operate until the next scheduled receipt.</span></div><div><small>WEDNESDAY</small><strong>Receive</strong><span>Inventory arrives before store opening.</span></div><div><small>WED–TUE</small><strong>Execute & learn</strong><span>Record actuals and review forecast performance.</span></div></div><div class="grid g2"><div><h3>Four demand management processes</h3><div class="tabs" role="tablist" id="ftabs"></div><div class="zone" id="fdetail" aria-live="polite"></div></div><div class="zone"><h3>Weekly Plan → Do → Check → Act</h3><div class="fig" id="loopfig" style="min-height:200px"><svg aria-label="Weekly PDCA cycle"></svg></div><ol class="steps" id="looplist"></ol></div></div></div></section>
+<section class="panel" id="s5" aria-label="What-if cascade"><div class="wrap">
+<p class="kick">03 / INTERACTIVE PLANNING ENGINE</p>
+<h2>One number. Three coordinated outputs.</h2>
+<p class="lede">Change the demand scenario. Daily profile and item mix are held constant; staffing follows historical volume tiers. This is a simplified scenario, not an optimized schedule or ingredient order.</p>
+<div class="chips" id="presets"></div>
+<label for="adj" class="lab">Weekly adjustment vs approved plan: <span id="adjv">0%</span></label>
+<input type="range" id="adj" min="-20" max="20" step="1" value="0">
+<div class="grid g3">
+<div class="zone"><div class="big" id="wu">2,194</div><p class="sm">Planned units for the week</p></div>
+<div class="zone"><div class="big" id="ws">35</div><p class="sm">Daily staff counts summed over 7 days</p></div>
+<div class="zone"><div class="big" id="wb">630</div><p class="sm">Burger units, the largest category</p></div>
+</div>
+<div class="daychips" id="dchips"></div>
+<div class="zone" id="cats"></div><p class="sm">Staffing thresholds: Low 3 · Medium 4 (209+) · High 5 (267+) · Peak 6 (342+). These are planning rules, not validated labor productivity standards.</p>
+</div></section>
+<section class="panel" id="s4" aria-label="Assumptions and FVA"><div class="wrap">
+<p class="kick">04 / MEASURE & LEARN</p>
+<h2>Did business judgment improve the forecast?</h2>
+<p class="lede">The ETS baseline is pasted as values every Sunday, so Forecast Value Added (FVA) compares my judgment with what the model knew at order time. In the first logged cycle, all six adjusted days beat the baseline; Saturday was held. One week is preliminary evidence, not a repeatable performance claim.</p>
+<div class="grid g4">
+<div class="zone"><div class="big">+8.3</div><p class="sm">FVA, percentage points (85.1% → 93.5%)</p></div>
+<div class="zone"><div class="big">95.1%</div><p class="sm">Final revenue forecast accuracy, from 87.0% (+8.2 points)</p></div>
+<div class="zone"><div class="big">−0.6%</div><p class="sm">Bias, from −5.0% for the baseline</p></div>
+<div class="zone"><div class="big">−0.7</div><p class="sm">Tracking signal (7 daily observations)</p></div>
+</div>
+
+<div class="zone chartzone"><h3>Frozen baseline vs final plan vs actual units</h3><div class="legend"><span><i style="background:var(--ets)"></i>ETS baseline</span><span><i style="background:var(--co)"></i>Final plan</span><span><i style="background:var(--act)"></i>Actual</span></div><div class="fig" id="weekfig"><svg aria-label="Daily forecast and actual units"></svg></div></div><div class="days" role="tablist" id="days"></div>
+<div class="grid g2">
+<div class="zone" id="daydetail" aria-live="polite"></div>
+<div class="zone"><h3>Where assumptions come from</h3>
+<table><tr><th>Source</th><th>Today</th></tr>
+<tr><td>Weather</td><td>Temperature, rain, warm afternoons</td></tr>
+<tr><td>Local events</td><td>High school football, after-school traffic</td></tr>
+<tr><td>Calendar</td><td>School and federal holidays, closed days</td></tr>
+<tr><td>Promotions</td><td>Promo days removed from the baseline, planned promos entered as assumptions</td></tr>
+</table>
+<p class="sm" style="margin-top:10px">Next: sales, marketing and customer inputs in an assumptions register with source, expected impact and FVA per assumption.</p></div>
+</div>
+</div></section>
+<section class="panel" id="s6" aria-label="Prioritize"><div class="wrap">
+<p class="kick">05 / EXCEPTION-BASED PLANNING</p>
+<h2>Focus attention where it matters.</h2>
+<div class="grid g2">
+<div class="zone" style="display:flex;flex-direction:column;gap:12px">
+<h3>ABC–XYZ: 106 items · four weeks of item history</h3>
+<div class="abc" id="abc"></div>
+<p class="sm">ABC: A = top 80% of sales, B = next 15%, C = rest. XYZ: weekly coefficient of variation up to 25%, up to 50%, above 50%.</p>
+</div>
+<div class="zone" id="abcdetail" aria-live="polite"></div>
+</div>
+<div class="zone"><h3>Concentration</h3><p>The top 6 categories make up 82.9% of $58,666 in 4-week item sales. Burgers alone are $20,582.</p><p class="sm">Four weeks is a short sample; classifications are provisional. Stock protection also depends on shelf life, ingredient sharing and service requirements.</p></div>
+</div></section>
+<section class="panel" id="s8" aria-label="Scope & next steps"><div class="wrap"><p class="kick">06 / BUSINESS-FIRST DESIGN</p><h2>Understand deeply. Plan simply. Execute effectively.</h2><p class="lede">The goal was a usable planning foundation with limited data, not an enterprise forecasting platform.</p><div class="grid g3"><div class="zone"><h3>People</h3><p>Store knowledge and documented judgment guide the plan.</p></div><div class="zone"><h3>Process</h3><p>One repeatable Sunday routine, linked to the delivery week.</p></div><div class="zone"><h3>Technology</h3><p>Excel, statistical forecasting and AI-assisted development — tools serve the process.</p></div></div><div class="grid g2"><div class="zone"><h3>Built in the workbook</h3><ul><li>7-day seasonal ETS and frozen baseline</li><li>Staffing tiers and menu-item allocation</li><li>WAPE, bias, FVA and ABC–XYZ</li><li>Six worksheets; daily and item POS inputs</li></ul></div><div class="zone"><h3>Next, if data permits</h3><ul><li>Recipe mapping, stock counts and supplier case sizes</li><li>Pre-receipt consumption and safety stock</li><li>Labor productivity and waste measures</li><li>More forecast cycles and as-of-date controls</li></ul></div></div><div class="zone scope"><h3>Evidence and scope</h3><p>One completed forecast cycle. Item mix uses four weeks of history; the original snapshot includes data through Oct 6, after the Oct 4 order date, so it is not a validated order-time item forecast. Ingredient purchasing, labor savings and profitability outcomes have not been quantified. Restaurant anonymized; process design and assumptions are mine, with AI assistance in development.</p></div><div class="cta"><div><h3>Let's talk demand planning.</h3><p class="sm">Bharath Velagandula · MBA 2026</p></div><div class="hero-actions"><a href="Demand_Planning_.xlsx">Workbook (.xlsx)</a><a href="One_Number_Planning_System.pptx">Executive deck (.pptx)</a><a class="primary" href="https://github.com/bharathvelagandula/one-number-planning-system" target="_blank" rel="noopener">Explore project repository ↗</a></div></div></div></section>
+</main>
+<nav class="foot" aria-label="Walkthrough navigation">
+<button id="prev" type="button" aria-label="Previous stage">← Prev</button>
+<div class="dots" id="dots"></div><span id="mcount" class="sm" aria-hidden="true"></span>
+<button id="next" type="button" aria-label="Next stage">Next →</button>
+</nav>
+
+<script>
+{
+const DAYS=[
+{d:'Wed',e:247,a:-12.35,f:234.65,x:226,n:'Coldest day of the week: −5%'},
+{d:'Thu',e:259,a:26.4,f:285.4,x:309,n:'Warm afternoon before the weekend: about +10%'},
+{d:'Fri',e:387,a:58.05,f:445.05,x:453,n:'High school football game, dry and warm: about +15%'},
+{d:'Sat',e:370,a:0,f:370,x:344,n:'Expected below Friday: held at 0%'},
+{d:'Sun',e:307,a:-31.4,f:275.6,x:245,n:'Wet, chilly weather: about −10%'},
+{d:'Mon',e:281,a:43.05,f:324.05,x:362,n:'School and federal holiday, warm: about +15%'},
+{d:'Tue',e:247,a:12.35,f:259.35,x:269,n:'After-school commuter boost, lower ticket prices: +5%'}];
+const CATS=[['Burgers',.2871],['Sides',.1879],['Meal Deal',.0997],['Sandwiches & Chicken',.0839],['Drinks',.0808],['Milkshakes',.0786],['House Combo',.0667],['LTO items',.0545],['Other categories',1-(.2871+.1879+.0997+.0839+.0808+.0786+.0667+.0545)]];
+const FW=[
+{t:'Plan demand',b:'A 7-day seasonal FORECAST.ETS baseline on 360 days of POS history, frozen every Sunday, plus documented assumptions for the coming Wed–Tue week.'},
+{t:'Communicate demand',b:'One approved number goes to everyone who acts on it: daily staffing tiers, category and item forecasts, and a forecast sheet the store team can read at a glance.'},
+{t:'Influence demand',b:'Promotions and limited-time offers shape demand. Promo spikes are normalized in the baseline (Sep 18: 546 → 463 units) and planned promos come back in as explicit assumptions.'},
+{t:'Manage & prioritize demand',b:'ABC–XYZ decides where stock protection goes: 31 steady top sellers (AX) are candidates for availability protection; 38 small erratic items (CZ) deserve selective review. These are proposed planning policies.'}];
+const LOOP=[['Plan','Sunday, freeze the ETS baseline and add assumptions'],['Do','Place order, set shifts'],['Check','Compare actuals with the frozen plan: accuracy, bias, FVA'],['Act','Next Sunday, keep the kinds of assumptions that added value']];
+const ABC={A:[31,4,0],B:[14,7,2],C:[4,6,38]};
+const ABCN={AX:'Steady top sellers. Prioritize availability; validate buffers against shelf life.',AY:'Top sellers with variable weeks. Hold a targeted buffer.',AZ:'No items here: no top seller is erratic.',BX:'Mid sellers, steady. Routine ordering.',BY:'Mid sellers, variable. Watch the assumptions.',BZ:'Mid sellers, erratic. Small buffers.',CX:'Small but steady. Order to the forecast.',CY:'Small and variable. Order lean.',CZ:'Small and erratic. Order lean; review on the menu.'};
+const $=id=>document.getElementById(id);
+const fmt=n=>Math.round(n).toLocaleString('en-US');
+const tier=u=>u>=342?['Peak',6]:u>=267?['High',5]:u>=209?['Medium',4]:['Low',3];
+
+const wf=$('weekfig').querySelector('svg');
+const drawWeek=()=>{const W=wf.clientWidth,H=wf.clientHeight;if(!W)return;const m={l:W<520?30:40,r:8,t:10,b:28},iw=W-m.l-m.r,ih=H-m.t-m.b,max=500;
+const y=v=>m.t+ih-v/max*ih,gw=iw/7,bw=Math.min(18,(gw-10)/3);let s='';
+for(const v of [0,100,200,300,400,500]){s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}" style="stroke:var(--line)"/>`;if(W>=520||v%200==0)s+=`<text x="${m.l-6}" y="${y(v)+4}" text-anchor="end" font-size="12" style="fill:var(--soft)">${v}</text>`}
+DAYS.forEach((d,i)=>{const cx=m.l+gw*i+gw/2;[[d.e,'var(--ets)'],[d.f,'var(--co)'],[d.x,'var(--act)']].forEach(([v,c],k)=>{s+=`<rect x="${cx+(k-1.5)*bw}" y="${y(v)}" width="${bw-2}" height="${ih-(y(v)-m.t)}" rx="2" style="fill:${c}"/>`});s+=`<text x="${cx}" y="${H-8}" text-anchor="middle" font-size="12" style="fill:var(--soft)">${d.d}</text>`});
+wf.innerHTML=s};
+const roW=new ResizeObserver(drawWeek);roW.observe(wf);
+
+const lf=$('loopfig').querySelector('svg');
+const two=t=>{if(t.length<=24)return[t];const w=t.split(' ');let a='';while(w.length&&(a+' '+w[0]).trim().length<=24)a=(a+' '+w.shift()).trim();return[a,w.join(' ')]};
+const txt=(x,y,t,o)=>`<text x="${x}" y="${y}" text-anchor="${o.a||'middle'}" font-size="${o.s||12}" font-weight="${o.w||400}" style="fill:${o.c||'var(--soft)'}">${t}</text>`;
+const drawLoop=()=>{const W=lf.clientWidth,H=lf.clientHeight;if(!W)return;const cx=W/2,cy=H/2,R=Math.min(W*.5-40,H/2-36);let s=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" style="stroke:var(--co)" stroke-width="3" stroke-dasharray="6 6"/>`;
+s+=txt(cx,cy-4,'Weekly cycle',{s:15,w:600,c:'var(--ink)'});
+LOOP.forEach((p,i)=>{const a=-Math.PI/2+i*Math.PI/2,x=cx+R*Math.cos(a),y=cy+R*Math.sin(a);s+=`<circle cx="${x}" cy="${y}" r="30" style="fill:var(--co)"/>`+txt(x,y+5,p[0],{s:14,w:700,c:'#fff'});
+});
+lf.innerHTML=s};
+const roL=new ResizeObserver(drawLoop);roL.observe(lf);
+$('looplist').innerHTML=LOOP.map(p=>`<li><b>${p[0]}:</b> ${p[1]}</li>`).join('');
+
+const ft=$('ftabs');ft.innerHTML=FW.map((f,i)=>`<button role="tab" type="button" data-i="${i}" aria-selected="${i==0}">${i+1} · ${f.t}</button>`).join('');
+const showF=i=>{ft.querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b.dataset.i==i));$('fdetail').innerHTML=`<h3>${FW[i].t}</h3><p style="margin-top:6px">${FW[i].b}</p>`};
+ft.addEventListener('click',e=>{const b=e.target.closest('button');if(b)showF(+b.dataset.i)});showF(0);
+
+const dy=$('days');dy.innerHTML=DAYS.map((d,i)=>`<button role="tab" type="button" data-i="${i}" aria-selected="${i==2}">${d.d}</button>`).join('');
+const showD=i=>{const d=DAYS[i],ee=Math.abs(d.x-d.e),fe=Math.abs(d.x-d.f);dy.querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b.dataset.i==i));
+$('daydetail').innerHTML=`<h3>${d.d} · ${d.n}</h3><table style="margin-top:8px"><tr><th>Step</th><th class="n">Units</th><th class="n">Error vs actual</th></tr><tr><td>Frozen ETS</td><td class="n">${fmt(d.e)}</td><td class="n">${fmt(ee)}</td></tr><tr><td>Adjustment</td><td class="n">${d.a>0?'+':d.a<0?'−':''}${Math.abs(d.a).toFixed(1)}</td><td></td></tr><tr><td>Final plan</td><td class="n">${d.f.toFixed(1)}</td><td class="n">${fe.toFixed(1)}</td></tr><tr><td>Actual</td><td class="n">${fmt(d.x)}</td><td></td></tr></table><p style="margin-top:10px;font-weight:600;color:${d.a==0?'var(--soft)':fe<ee?'var(--good)':'var(--act)'}">${d.a==0?'Held: no adjustment, error unchanged':fe<ee?`Value added: error cut by ${(ee-fe).toFixed(1)} units`:'Adjustment made it worse'}</p>`};
+dy.addEventListener('click',e=>{const b=e.target.closest('button');if(b)showD(+b.dataset.i)});showD(2);
+
+const PRE=[['Wet, cold week',-10],['Approved plan',0],['Event week',10]];
+$('presets').innerHTML=PRE.map((p,i)=>`<button type="button" data-v="${p[1]}" aria-selected="${p[1]==0}">${p[0]} (${p[1]>0?'+':''}${p[1]}%)</button>`).join('');
+const sl=$('adj');
+const cascade=()=>{const k=+sl.value/100;let tu=0,ts=0;$('adjv').textContent=(k>0?'+':'')+Math.round(k*100)+'%';
+$('dchips').innerHTML=DAYS.map(d=>{const u=d.f*(1+k),t=tier(u);tu+=u;ts+=t[1];return `<div>${d.d}<b>${fmt(u)}</b>${t[0]} · ${t[1]} staff</div>`}).join('');
+$('wu').textContent=fmt(tu);$('ws').textContent=ts;$('wb').textContent=fmt(tu*CATS[0][1]);
+$('cats').innerHTML='<h3 style="margin-bottom:8px">Estimated units by category (4-week mix; rounded)</h3>'+CATS.map(c=>`<div class="row"><span class="c">${c[0]}</span><span class="t"><i style="width:${c[1]/.30*100}%"></i></span><span class="v"><b>${fmt(tu*c[1])}</b> · ${(c[1]*100).toFixed(1)}%</span></div>`).join('');
+$('presets').querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',+b.dataset.v==Math.round(k*100)))};
+sl.addEventListener('input',cascade);$('presets').addEventListener('click',e=>{const b=e.target.closest('button');if(b){sl.value=b.dataset.v;cascade()}});cascade();
+
+const ab=$('abc');let h='<span></span><span class="h">X · steady</span><span class="h">Y · variable</span><span class="h">Z · erratic</span>';
+for(const r of ['A','B','C']){h+=`<span class="r">${r}</span>`;ABC[r].forEach((n,j)=>{const k=r+'XYZ'[j];h+=`<button type="button" data-k="${k}" class="${k=='AX'?'ax':k=='CZ'?'cz':''}"><b>${n}</b>${k}</button>`})}
+ab.innerHTML=h;
+const showA=k=>{const n=ABC[k[0]]['XYZ'.indexOf(k[1])];$('abcdetail').innerHTML=`<h3>${k} · ${n} item${n==1?'':'s'}</h3><p style="margin-top:6px">${ABCN[k]}</p><p class="sm" style="margin-top:12px">Click any cell in the grid. Totals: A 35, B 23, C 48 items.</p>`};
+ab.addEventListener('click',e=>{const b=e.target.closest('button');if(b)showA(b.dataset.k)});showA('AX');
+
+const deck=$('deck'),panels=[...deck.querySelectorAll('.panel')],N=panels.length;let cur=0;
+$('dots').innerHTML=panels.map((p,i)=>`<button type="button" data-i="${i}" aria-label="Go to stage ${i+1}: ${p.getAttribute('aria-label')}"><i></i></button>`).join('');
+const smooth=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+const go=i=>{i=Math.max(0,Math.min(N-1,i));deck.scrollTo({left:i*deck.clientWidth,behavior:smooth?'smooth':'auto'})};
+const mark=()=>{cur=Math.max(0,Math.min(N-1,Math.round(deck.scrollLeft/Math.max(1,deck.clientWidth))));$('count').textContent=`${cur+1} / ${N}`;$('mcount').textContent=`${cur+1} / ${N} · ${panels[cur].getAttribute('aria-label')}`;$('dots').querySelectorAll('button').forEach(b=>b.setAttribute('aria-current',b.dataset.i==cur))};
+deck.addEventListener('scroll',()=>requestAnimationFrame(mark));mark();
+$('dots').addEventListener('click',e=>{const b=e.target.closest('button');if(b){stop();go(+b.dataset.i)}});
+document.querySelectorAll('[data-jump]').forEach(b=>b.addEventListener('click',()=>{stop();go(+b.dataset.jump)}));
+ deck.addEventListener('pointerdown',()=>{if(timer)stop()});
+ $('prev').addEventListener('click',()=>{stop();go(cur-1)});$('next').addEventListener('click',()=>{stop();go(cur+1)});
+document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select'))return;if(e.key=='ArrowRight'||e.key==' '){e.preventDefault();stop();go(cur+1)}else if(e.key=='ArrowLeft'){e.preventDefault();stop();go(cur-1)}});
+const STEP=10000;let timer=null,t0=0, tourToken=0;const prog=$('prog');
+const tick=(token)=>{if(!timer||token!==tourToken)return;const el=performance.now()-t0,tot=STEP*N;prog.style.width=Math.min(100,el/tot*100)+'%';const want=Math.floor(el/STEP);if(want!==cur&&want<N)go(want);if(el>=tot){stop();return}requestAnimationFrame(()=>tick(token))};
+function stop(){timer=null;tourToken++;$('play').textContent='Play 60-second tour'}
+$('play').addEventListener('click',()=>{if(timer){stop();return}go(0);timer=1;const token=++tourToken;t0=performance.now();$('play').textContent='Pause tour';requestAnimationFrame(()=>tick(token))});
+}
+</script>
+</body>
+</html>
